@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Portal</title>
+    
+    <!-- 1. CSS STYLING -->
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-main: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --error: #ef4444;
+            --border: #d1d5db;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        .form-card, .data-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            height: max-content;
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--bg-main);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 0.25rem 0;
+        }
+
+        .radio-group label, .checkbox-group label {
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+        }
+
+        .form-group.invalid input,
+        .form-group.invalid select,
+        .form-group.invalid textarea {
+            border-color: var(--error);
+        }
+
+        .error-msg {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+            min-height: 1.2rem;
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .placeholder-text {
+            color: var(--text-muted);
+            text-align: center;
+            font-style: italic;
+            margin-top: 2rem;
+        }
+
+        .student-badge {
+            background: var(--bg-main);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .student-badge h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .student-badge p {
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-main);
+        }
+
+        .student-badge p strong {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 2. HTML STRUCTURE -->
+    <div class="container">
+        <!-- Registration Form Card -->
+        <div class="form-card">
+            <h2>Student Registration</h2>
+            <form id="registrationForm" novalidate>
+                
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="John Doe">
+                    <small class="error-msg"></small>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="john.doe@example.com">
+                    <small class="error-msg"></small>
+                </div>
+
+                <!-- Password Group -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="At least 6 characters">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Repeat password">
+                        <small class="error-msg"></small>
+                    </div>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="10-digit phone number">
+                    <small class="error-msg"></small>
+                </div>
+
+                <!-- Gender (Radio) -->
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="gender" value="Male"> Male</label>
+                        <label><input type="radio" name="gender" value="Female"> Female</label>
+                        <label><input type="radio" name="gender" value="Other"> Other</label>
+                    </div>
+                    <small class="error-msg" id="genderError"></small>
+                </div>
+
+                <!-- Course Selection (Dropdown) -->
+                <div class="form-group">
+                    <label for="course">Course Selection</label>
+                    <select id="course">
+                        <option value="">-- Select a Course --</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Data Science">Data Science</option>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Cyber Security">Cyber Security</option>
+                    </select>
+                    <small class="error-msg"></small>
+                </div>
+
+                <!-- Hobbies (Checkboxes) -->
+                <div class="form-group">
+                    <label>Hobbies</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="hobbies" value="Coding"> Coding</label>
+                        <label><input type="checkbox" name="hobbies" value="Gaming"> Gaming</label>
+                        <label><input type="checkbox" name="hobbies" value="Reading"> Reading</label>
+                        <label><input type="checkbox" name="hobbies" value="Sports"> Sports</label>
+                    </div>
+                    <small class="error-msg" id="hobbiesError"></small>
+                </div>
+
+                <!-- Message/About -->
+                <div class="form-group">
+                    <label for="about">About Yourself</label>
+                    <textarea id="about" rows="3" placeholder="Tell us a bit about your background..."></textarea>
+                    <small class="error-msg"></small>
+                </div>
+
+                <button type="submit" class="submit-btn">Register Student</button>
+            </form>
+        </div>
+
+        <!-- Dynamic Data Display Panel -->
+        <div class="data-card">
+            <h2>Registered Students (<span id="studentCount">0</span>)</h2>
+            <div id="studentsList" class="students-list">
+                <p class="placeholder-text">No students registered yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. JAVASCRIPT LOGIC -->
+    <script>
+        // Central Array Storage
+        const studentsArray = [];
+
+        // DOM Elements
+        const form = document.getElementById('registrationForm');
+        const studentsList = document.getElementById('studentsList');
+        const studentCount = document.getElementById('studentCount');
+
+        const fields = {
+            fullName: document.getElementById('fullName'),
+            email: document.getElementById('email'),
+            password: document.getElementById('password'),
+            confirmPassword: document.getElementById('confirmPassword'),
+            phone: document.getElementById('phone'),
+            course: document.getElementById('course'),
+            about: document.getElementById('about'),
+            genderError: document.getElementById('genderError'),
+            hobbiesError: document.getElementById('hobbiesError')
+        };
+
+        // UI Error Functions
+        function showError(inputElement, message, customErrorId = null) {
+            const group = customErrorId ? null : inputElement.parentElement;
+            if (group) group.classList.add('invalid');
+            
+            const errorTarget = customErrorId ? document.getElementById(customErrorId) : group.querySelector('.error-msg');
+            errorTarget.textContent = message;
+        }
+
+        function clearError(inputElement, customErrorId = null) {
+            const group = customErrorId ? null : inputElement.parentElement;
+            if (group) group.classList.remove('invalid');
+            
+            const errorTarget = customErrorId ? document.getElementById(customErrorId) : group.querySelector('.error-msg');
+            errorTarget.textContent = '';
+        }
+
+        // Form Validation Rules
+        function validateForm() {
+            let isValid = true;
+
+            // 1. Name
+            if (fields.fullName.value.trim() === '') {
+                showError(fields.fullName, 'Full name is required.');
+                isValid = false;
+            } else {
+                clearError(fields.fullName);
+            }
+
+            // 2. Email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(fields.email.value.trim())) {
+                showError(fields.email, 'Please enter a valid email address.');
+                isValid = false;
+            } else {
+                clearError(fields.email);
+            }
+
+            // 3. Password length
+            if (fields.password.value.length < 6) {
+                showError(fields.password, 'Password must be at least 6 characters.');
+                isValid = false;
+            } else {
+                clearError(fields.password);
+            }
+
+            // 4. Confirm Password Match
+            if (fields.confirmPassword.value !== fields.password.value || fields.confirmPassword.value === '') {
+                showError(fields.confirmPassword, 'Passwords do not match.');
+                isValid = false;
+            } else {
+                clearError(fields.confirmPassword);
+            }
+
+            // 5. Phone Number (10 digits)
+            const phoneRegex = /^\d{10}$/;
+            if (!phoneRegex.test(fields.phone.value.replace(/[- ]/g, '').trim())) {
+                showError(fields.phone, 'Enter a valid 10-digit phone number.');
+                isValid = false;
+            } else {
+                clearError(fields.phone);
+            }
+
+            // 6. Gender
+            const selectedGender = document.querySelector('input[name="gender"]:checked');
+            if (!selectedGender) {
+                showError(null, 'Please select your gender.', 'genderError');
+                isValid = false;
+            } else {
+                clearError(null, 'genderError');
+            }
+
+            // 7. Course Dropdown
+            if (fields.course.value === '') {
+                showError(fields.course, 'Please choose an academic program.');
+                isValid = false;
+            } else {
+                clearError(fields.course);
+            }
+
+            // 8. Hobbies Checkbox
+            const selectedHobbies = document.querySelectorAll('input[name="hobbies"]:checked');
+            if (selectedHobbies.length === 0) {
+                showError(null, 'Select at least one hobby.', 'hobbiesError');
+                isValid = false;
+            } else {
+                clearError(null, 'hobbiesError');
+            }
+
+            // 9. About text
+            if (fields.about.value.trim().length < 10) {
+                showError(fields.about, 'Tell us a little more about yourself (min 10 chars).');
+                isValid = false;
+            } else {
+                clearError(fields.about);
+            }
+
+            return isValid;
+        }
+
+        // DOM Rendering from Array
+        function renderStudents() {
+            if (studentsArray.length === 0) {
+                studentsList.innerHTML = `<p class="placeholder-text">No students registered yet.</p>`;
+                studentCount.textContent = '0';
+                return;
+            }
+
+            studentCount.textContent = studentsArray.length;
+            studentsList.innerHTML = ''; 
+
+            studentsArray.forEach(student => {
+                const badge = document.createElement('div');
+                badge.className = 'student-badge';
+                badge.innerHTML = `
+                    <h3>${escapeHTML(student.name)}</h3>
+                    <p><strong>Email:</strong> ${escapeHTML(student.email)}</p>
+                    <p><strong>Phone:</strong> ${escapeHTML(student.phone)}</p>
+                    <p><strong>Gender:</strong> ${student.gender}</p>
+                    <p><strong>Course:</strong> ${student.course}</p>
+                    <p><strong>Hobbies:</strong> ${student.hobbies.join(', ')}</p>
+                    <p><strong>About:</strong> ${escapeHTML(student.about)}</p>
+                `;
+                studentsList.appendChild(badge);
+            });
+        }
+
+        // Security Sanitizer
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Form Submit Handler
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            if (validateForm()) {
+                const hobbies = Array.from(document.querySelectorAll('input[name="hobbies"]:checked')).map(el => el.value);
+                const gender = document.querySelector('input[name="gender"]:checked').value;
+
+                // Push inside Array
+                studentsArray.push({
+                    name: fields.fullName.value.trim(),
+                    email: fields.email.value.trim(),
+                    phone: fields.phone.value.trim(),
+                    gender: gender,
+                    course: fields.course.value,
+                    hobbies: hobbies,
+                    about: fields.about.value.trim()
+                });
+
+                renderStudents();
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>
