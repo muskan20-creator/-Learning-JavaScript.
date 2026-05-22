@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management Dashboard</title>
+    <style>
+        /* CSS STYLES */
+        :root {
+            --primary: #4f46e5;
+            --bg: #f3f4f6;
+            --white: #ffffff;
+            --dark: #1f2937;
+            --red: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        
+        body { background-color: var(--bg); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: var(--dark);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; color: #818cf8; margin-bottom: 40px; text-align: center; }
+        .menu-item { padding: 12px; margin-bottom: 10px; cursor: pointer; border-radius: 8px; }
+        .menu-item:hover, .menu-item.active { background-color: var(--primary); }
+
+        /* Main Content */
+        .main { margin-left: 220px; padding: 20px; width: 100%; }
+
+        /* Header & Clock */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: var(--white); padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .clock-box { font-size: 1.2rem; font-weight: bold; color: var(--primary); border: 2px solid var(--primary); padding: 8px 20px; border-radius: 20px; }
+
+        /* Stats */
+        .stats { display: flex; gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--white); padding: 20px; border-radius: 10px; flex: 1; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .stat-number { font-size: 2rem; color: var(--primary); font-weight: bold; }
+
+        /* Form */
+        .form-box { background: var(--white); padding: 25px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .form-box h2 { margin-bottom: 15px; }
+        .form-group { display: flex; gap: 15px; margin-bottom: 15px; }
+        input, select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; flex: 1; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 1rem; }
+        .btn-submit:hover { background-color: #4338ca; }
+
+        /* Student List */
+        .list-box { background: var(--white); padding: 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        
+        .student-card { border: 1px solid #eee; padding: 20px; border-radius: 10px; transition: 0.3s; }
+        .student-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .card-name { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
+        .card-info { color: #666; font-size: 0.9rem; margin-bottom: 10px; }
+        
+        .btn-group { display: flex; gap: 5px; }
+        .btn-action { padding: 8px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .btn-intro { background-color: #818cf8; color: white; }
+        .btn-del { background-color: var(--red); color: white; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; }
+        .modal-content { background: white; margin: 15% auto; padding: 30px; width: 400px; border-radius: 10px; text-align: center; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .logo { display: none; }
+            .sidebar .menu-item span { display: none; }
+            .main { margin-left: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">EduPortal</div>
+        <div class="menu-item active"><span>Dashboard</span></div>
+        <div class="menu-item"><span>Students</span></div>
+        <div class="menu-item"><span>Courses</span></div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Header -->
+        <header>
+            <h1>Student Management</h1>
+            <div class="clock-box" id="liveClock">00:00:00</div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="countStudents">0</div>
+                <p>Total Students</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="countCourses">0</div>
+                <p>Active Courses</p>
+            </div>
+        </div>
+
+        <!-- Add Student Form -->
+        <section class="form-box">
+            <h2>Add New Student</h2>
+            <form id="studentForm">
+                <div class="form-group">
+                    <input type="text" id="name" placeholder="Student Name" required>
+                    <input type="number" id="age" placeholder="Age" required>
+                </div>
+                <div class="form-group">
+                    <select id="course" required>
+                        <option value="" disabled selected>Select Course</option>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Data Science">Data Science</option>
+                        <option value="Graphic Design">Graphic Design</option>
+                        <option value="Artificial Intelligence">Artificial Intelligence</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Add Student</button>
+            </form>
+        </section>
+
+        <!-- Display Students -->
+        <section class="list-box">
+            <h2>Enrolled Students List</h2>
+            <div class="student-grid" id="studentGrid">
+                <!-- Dynamic Students Here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Popup -->
+    <div id="modalBox" class="modal">
+        <div class="modal-content">
+            <h2>Student Introduction</h2>
+            <p id="introText" style="margin: 20px 0; font-size: 1.1rem; color: #333;"></p>
+            <button onclick="closeModal()" style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        /* === 1. CONSTRUCTOR FUNCTION === 
+           Ye function student ki details store karne ke liye use hota hai
+        */
+        function Student(id, name, age, course) {
+            this.id = id;
+            this.name = name;
+            this.age = age;
+            this.course = course;
+        }
+
+        /* === 2. OBJECT METHODS === 
+           Student k liye custom methods (functions)
+        */
+        
+        // Ye method student ka intro dikhayega
+        Student.prototype.introduce = function() {
+            return "Hi, my name is " + this.name + " and I am currently studying " + this.course + ".";
+        };
+
+        // Ye method student ki details card pe dikhayega
+        Student.prototype.info = function() {
+            return "Age: " + this.age + " | Course: " + this.course;
+        };
+
+        /* === 3. DATA STORAGE === 
+           Students ki list yahan store hogi
+        */
+        let students = [
+            new Student(1, "Ali Ahmed", 20, "Web Development"),
+            new Student(2, "Sara Khan", 22, "Data Science")
+        ];
+
+        /* === 4. ELEMENTS SELECT === */
+        const form = document.getElementById('studentForm');
+        const grid = document.getElementById('studentGrid');
+        const countEl = document.getElementById('countStudents');
+        const courseCountEl = document.getElementById('countCourses');
+        const modal = document.getElementById('modalBox');
+        const introText = document.getElementById('introText');
+        const clockEl = document.getElementById('liveClock');
+
+        /* === 5. RENDER FUNCTION ===
+           UI ko dynamically update karta hai
+        */
+        function renderStudents() {
+            grid.innerHTML = ""; // Clear grid
+            
+            // Update counts
+            countEl.innerText = students.length;
+            
+            let courses = [];
+            students.forEach(s => courses.push(s.course));
+            let uniqueCourses = [...new Set(courses)];
+            courseCountEl.innerText = uniqueCourses.length;
+
+            // Har student ka card banaye
+            students.forEach((student, index) => {
+                let card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="card-name">${student.name}</div>
+                    <div class="card-info">${student.info()}</div>
+                    <div class="btn-group">
+                        <button class="btn-action btn-intro" onclick="showIntro(${index})">Introduce</button>
+                        <button class="btn-action btn-del" onclick="deleteStudent(${index})">Delete</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* === 6. EVENT LISTENERS === */
+
+        // Form submit hone pe naya student add kare
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Page refresh roknay ke liye
+            
+            let name = document.getElementById('name').value;
+            let age = document.getElementById('age').value;
+            let course = document.getElementById('course').value;
+
+            let newStudent = new Student(students.length + 1, name, age, course);
+            students.push(newStudent);
+            
+            renderStudents(); // List update kare
+            form.reset(); // Form clear kare
+        });
+
+        /* === 7. HELPER FUNCTIONS === */
+
+        // Introduce button pe click hone se ye chalega
+        window.showIntro = function(index) {
+            let student = students[index];
+            introText.innerText = student.introduce();
+            modal.style.display = "block";
+        };
+
+        // Delete button se student hata
+        window.deleteStudent = function(index) {
+            students.splice(index, 1);
+            renderStudents();
+        };
+
+        // Modal close kare
+        window.closeModal = function() {
+            modal.style.display = "none";
+        };
+
+        /* === 8. SETINTERVAL FOR CLOCK === 
+           Har second time update karega
+        */
+        setInterval(function() {
+            let now = new Date();
+            clockEl.innerText = now.toLocaleTimeString();
+        }, 1000);
+
+        // Page load pe students dikhayen
+        renderStudents();
+
+    </script>
+</body>
+</html>
